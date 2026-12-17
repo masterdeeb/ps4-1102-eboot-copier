@@ -3,10 +3,10 @@
 Automatic PS4 payload (`.bin`) & GoldHEN plugin (`.prx`) that watches `/mnt/sandbox/CUSAXXXXX_000/app0/eboot.bin` when you launch a game and copies `eboot.bin` to `/mnt/sandbox/games`.
 
 ## Build via GitHub Actions (No Local PS4 SDK Needed)
-1. Create a new repository on GitHub and push all files from this folder.
+1. Push all files from this folder (including `.github/workflows/build-payload.yml`) to GitHub.
 2. Open the **Actions** tab in your GitHub repository.
 3. Click the latest **Build PS4 11.02 GoldHEN Payload** workflow run.
-4. Download **ps4-1102-eboot-copier-bin** (contains `eboot_copier_1102.bin` and `.elf`).
+4. Download **ps4-1102-eboot-copier-bin** (contains `eboot_copier_1102.bin`).
 
 ## How to Run on PS4 11.02 (GoldHEN 2.4b18)
 1. On PS4, enable **GoldHEN → Server Settings → Enable BinLoader Server** (Port `9090`).
