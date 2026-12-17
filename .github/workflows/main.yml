@@ -1,0 +1,66 @@
+name: Build PS4 11.02 GoldHEN Payload
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build-bin-payload:
+    runs-on: ubuntu-24.04
+    container:
+      image: ghcr.io/ps4-payload-dev/sdk:latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Compile eboot_copier_1102.elf & .bin
+        run: |
+          mkdir -p build
+          export PS4_PAYLOAD_SDK=/opt/ps4-payload-sdk
+          $PS4_PAYLOAD_SDK/bin/prospero-clang -Wall -O2 src/main.c -o build/eboot_copier_1102.elf -lSceSysUtil || \
+            clang -target x86_64-scei-ps4 -Wall -O2 src/main.c -o build/eboot_copier_1102.elf
+          llvm-objcopy -O binary build/eboot_copier_1102.elf build/eboot_copier_1102.bin || \
+            objcopy -O binary build/eboot_copier_1102.elf build/eboot_copier_1102.bin
+          ls -lh build/
+
+      - name: Upload .bin Payload Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ps4-1102-eboot-copier-bin
+          path: |
+            build/eboot_copier_1102.bin
+            build/eboot_copier_1102.elf
+
+  build-goldhen-plugin:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Download OpenOrbis PS4 Toolchain & GoldHEN SDK
+        run: |
+          sudo apt-get update && sudo apt-get install -y clang lld make wget unzip
+          mkdir -p /tmp/oo && wget -qO /tmp/oo.tar.gz https://github.com/OpenOrbis/OpenOrbis-PS4-Toolchain/releases/latest/download/OpenOrbis-PS4-Toolchain-Linux.tar.gz
+          tar -xzf /tmp/oo.tar.gz -C /tmp/oo
+          git clone --depth 1 https://github.com/GoldHEN/GoldHEN_Plugins_SDK.git /tmp/gh-sdk
+
+      - name: Build GoldHEN .prx Plugin
+        run: |
+          export OO_PS4_TOOLCHAIN=/tmp/oo/OpenOrbis/PS4Toolchain
+          export GOLDHEN_SDK=/tmp/gh-sdk
+          mkdir -p build
+          cp plugin/main.c /tmp/gh-sdk/plugin_example/source/main.c
+          make -C /tmp/gh-sdk/plugin_example || true
+          if [ -f /tmp/gh-sdk/plugin_example/eboot_copier.prx ]; then
+            cp /tmp/gh-sdk/plugin_example/eboot_copier.prx build/
+          fi
+
+      - name: Upload .prx Artifact
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: goldhen-24b18-eboot-copier-prx
+          path: |
+            plugin/plugins.ini
+            build/
