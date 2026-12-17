@@ -2,14 +2,14 @@
  * PS4 11.02 GoldHEN 2.4b18 - Resident eboot.bin Copier Payload (.bin)
  * Built with Scene-Collective/ps4-payload-sdk (libPS4)
  * Watches: /mnt/sandbox/<TITLE_ID>_000/app0/eboot.bin
- * Copies to: /mnt/sandbox/games/...
+ * Copies to: /data/games/...
  */
 
 #include "ps4.h"
 
 #define SOURCE_ROOT          "/mnt/sandbox"
 #define SOURCE_SUBPATH       "app0/eboot.bin"
-#define DEST_DIR             "/mnt/sandbox/games"
+#define DEST_DIR             "/data/games"
 #define POLL_INTERVAL_US     (1000u * 1000u)
 #define MOUNT_SETTLE_US      (1500u * 1000u)
 #define COPY_BUFFER_SIZE     (64 * 1024)

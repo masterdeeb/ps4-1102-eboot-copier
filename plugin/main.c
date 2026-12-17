@@ -8,7 +8,7 @@
 #define attr_module_hidden __attribute__((weak)) __attribute__((visibility("hidden")))
 #define attr_public __attribute__((visibility("default")))
 
-#define DEST_DIR        "/mnt/sandbox/games"
+#define DEST_DIR        "/data/games"
 #define SANDBOX_SRC     "/app0/eboot.bin"
 #define COPY_BUF_SIZE   (64 * 1024)
 #define PS4_O_RDONLY    0x0000
@@ -17,7 +17,7 @@
 #define PS4_O_TRUNC     0x0400
 
 attr_public const char *g_pluginName = "eboot_copier";
-attr_public const char *g_pluginDesc = "Copies app0/eboot.bin to /mnt/sandbox/games on game launch";
+attr_public const char *g_pluginDesc = "Copies app0/eboot.bin to /data/games on game launch";
 attr_public const char *g_pluginAuth = "PS4-11.02-GoldHEN";
 attr_public uint32_t g_pluginVersion = 0x00000100;
 
